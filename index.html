@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dungeon Quest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#090a12">
+  <title>Dungeon Quest — Mobile 3D ARPG</title>
+  <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090a12;
+      color: #f4efe6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    #game-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #090a12;
+      overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #unity-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #090a12;
+      outline: none;
+      touch-action: none;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Dark-Obsidian & Burnished Gold Loading Screen */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(196, 136, 42, 0.16) 0%, rgba(14, 16, 28, 0.94) 52%, #07080f 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    #loading-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .crest-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      background: radial-gradient(circle at 35% 30%, #2a2216, #0d0f18 75%);
+      border: 2px solid #e0b44a;
+      box-shadow: 0 0 28px rgba(224, 180, 74, 0.32), inset 0 0 12px rgba(255, 212, 92, 0.18);
+    }
+
+    .crest-badge svg {
+      width: 34px;
+      height: 34px;
+      fill: #f6cf66;
+    }
+
+    .loading-title {
+      font-size: clamp(22px, 4.5vw, 34px);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f8d878;
+      text-shadow: 0 2px 14px rgba(246, 200, 74, 0.35);
+      margin: 0 0 6px;
+      text-align: center;
+    }
+
+    .loading-subtitle {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a9b2c8;
+      margin: 0 0 22px;
+      text-align: center;
+    }
+
+    .progress-track {
+      width: min(360px, 80vw);
+      height: 14px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(8, 10, 18, 0.94);
+      border: 1px solid rgba(224, 180, 74, 0.65);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 2%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8741e 0%, #f5c84c 55%, #ffe694 100%);
+      box-shadow: 0 0 14px rgba(248, 208, 86, 0.65);
+      transition: width 0.14s ease-out;
+    }
+
+    #loading-status {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f4e6c2;
+      text-align: center;
+    }
+
+    .loading-hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #828ca6;
+      text-align: center;
+      max-width: 380px;
+      line-height: 1.45;
+    }
+
+    /* Unobtrusive Top-Center Fullscreen Toggle */
+    #fullscreen-btn {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 180, 74, 0.45);
+      background: rgba(10, 12, 20, 0.62);
+      color: #f6d57a;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0.78;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    #fullscreen-btn:hover,
+    #fullscreen-btn:active {
+      opacity: 1;
+      background: rgba(24, 20, 14, 0.88);
+    }
+
+    /* Portrait Rotation Prompt Overlay */
+    #portrait-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: rgba(7, 8, 15, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .rotate-icon-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(224, 180, 74, 0.65);
+      background: rgba(22, 20, 18, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 0 24px rgba(224, 180, 74, 0.22);
+    }
+
+    .rotate-phone {
+      width: 38px;
+      height: 38px;
+      stroke: #f8d878;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: rotateHint 2.1s ease-in-out infinite;
+    }
+
+    @keyframes rotateHint {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .portrait-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #f8d878;
+      letter-spacing: 0.05em;
+      margin: 0 0 8px;
+    }
+
+    .portrait-desc {
+      font-size: 14px;
+      color: #b7c0d4;
+      margin: 0 0 22px;
+      max-width: 290px;
+      line-height: 1.45;
+    }
+
+    #portrait-skip-btn {
+      background: transparent;
+      border: 1px solid rgba(183, 192, 212, 0.32);
+      border-radius: 999px;
+      color: #9ba6bf;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    /* Warning / Error Toast */
+    #unity-warning {
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      max-width: min(520px, 90vw);
+      display: none;
+      pointer-events: auto;
+    }
+
+    .banner-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .banner-error {
+      background: rgba(140, 22, 26, 0.96);
+      border: 1px solid #ff6b6b;
+      color: #fff;
+    }
+
+    .banner-warning {
+      background: rgba(96, 68, 12, 0.95);
+      border: 1px solid #f6cf66;
+      color: #fff7dd;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <!-- Sleek Unobtrusive Fullscreen Button (auto-hidden when unsupported, e.g. iOS Safari) -->
+    <button id="fullscreen-btn" type="button" aria-label="Tam Ekran">
+      <span id="fs-icon">[ ]</span>
+      <span id="fs-label">TAM EKRAN</span>
+    </button>
+
+    <!-- Dark-Obsidian Gold Loading Screen -->
+    <div id="loading-overlay">
+      <div class="crest-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M14.5 2.5L21.5 9.5L19.4 11.6L17.9 10.1L10.4 17.6L11.9 19.1L10.5 20.5L7.6 17.6L4.5 20.7L3.1 19.3L6.2 16.2L3.3 13.3L4.7 11.9L6.2 13.4L13.7 5.9L12.2 4.4L14.5 2.5Z"/>
+        </svg>
+      </div>
+      <h1 class="loading-title">DUNGEON QUEST</h1>
+      <p class="loading-subtitle">KARANLIK MAHZEN • 3D ARPG</p>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="loading-status">DUNGEON QUEST — Yukleniyor %0</div>
+      <div class="loading-hint">Sol basparmak: Hareket &nbsp;•&nbsp; Sag basparmak: Saldiri, Yetenek &amp; Iksir &nbsp;•&nbsp; GECIS ile Yoldas Degistir</div>
+    </div>
+
+    <!-- Responsive Portrait Rotation Warning -->
+    <div id="portrait-overlay" role="dialog" aria-modal="true" aria-label="Yatay ekran onerisi">
+      <div class="rotate-icon-wrap" aria-hidden="true">
+        <svg class="rotate-phone" viewBox="0 0 24 24">
+          <rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect>
+          <line x1="10.5" y1="18.5" x2="13.5" y2="18.5"></line>
+        </svg>
+      </div>
+      <h2 class="portrait-title">Telefonu Yatay Cevirin</h2>
+      <p class="portrait-desc">En iyi cift parmak aksiyon kontrolu ve genis mahzen gorusu icin ekraninizi yatay konuma getirin.</p>
+      <button id="portrait-skip-btn" type="button">Yine de Devam Et</button>
+    </div>
+
+    <div id="unity-warning"></div>
+  </div>
+
+  <script>
+    (function () {
+      const shell = document.getElementById("game-shell");
+      const canvas = document.getElementById("unity-canvas");
+      const loadingOverlay = document.getElementById("loading-overlay");
+      const progressFill = document.getElementById("progress-fill");
+      const loadingStatus = document.getElementById("loading-status");
+      const portraitOverlay = document.getElementById("portrait-overlay");
+      const portraitSkipBtn = document.getElementById("portrait-skip-btn");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const fsLabel = document.getElementById("fs-label");
+      const warningBanner = document.getElementById("unity-warning");
+
+      let portraitDismissed = false;
+      const isTouchDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints && navigator.maxTouchPoints > 1);
+
+      // Block Safari pinch-zoom gestures without breaking multi-touch game controls
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("gesturechange", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("gestureend", function (e) { e.preventDefault(); }, { passive: false });
+
+      // Portrait detection (auto-hides instantly on landscape rotation)
+      function updateOrientationOverlay() {
+        const isPortrait = window.innerHeight > window.innerWidth * 1.05;
+        if (isTouchDevice && isPortrait && !portraitDismissed) {
+          portraitOverlay.style.display = "flex";
+        } else {
+          portraitOverlay.style.display = "none";
+          if (!isPortrait) {
+            portraitDismissed = false;
+          }
+        }
+      }
+
+      portraitSkipBtn.addEventListener("click", function () {
+        portraitDismissed = true;
+        portraitOverlay.style.display = "none";
+      });
+
+      window.addEventListener("resize", updateOrientationOverlay);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(updateOrientationOverlay, 120);
+      });
+      updateOrientationOverlay();
+
+      // Fullscreen toggle (Android Chrome & Desktop; auto-hidden on iOS Safari where unsupported)
+      const canFullscreen = !!(
+        document.fullscreenEnabled ||
+        document.webkitFullscreenEnabled ||
+        document.documentElement.requestFullscreen ||
+        document.documentElement.webkitRequestFullscreen
+      ) && !/iPhone|iPod/i.test(navigator.userAgent);
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function syncFullscreenLabel() {
+        if (!canFullscreen) return;
+        fsLabel.textContent = isFullscreenActive() ? "CIKIS" : "TAM EKRAN";
+      }
+
+      if (canFullscreen) {
+        fullscreenBtn.style.display = "inline-flex";
+        fullscreenBtn.addEventListener("click", function () {
+          try {
+            if (!isFullscreenActive()) {
+              const target = document.documentElement;
+              const req = target.requestFullscreen || target.webkitRequestFullscreen;
+              if (req) {
+                const p = req.call(target);
+                if (p && p.catch) p.catch(function () {});
+              }
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock("landscape").catch(function () {});
+              }
+            } else {
+              const exit = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exit) {
+                const p = exit.call(document);
+                if (p && p.catch) p.catch(function () {});
+              }
+            }
+          } catch (_) {}
+        });
+        document.addEventListener("fullscreenchange", syncFullscreenLabel);
+        document.addEventListener("webkitfullscreenchange", syncFullscreenLabel);
+      }
+
+      function unityShowBanner(msg, type) {
+        function updateVis() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        const div = document.createElement("div");
+        div.className = "banner-msg " + (type === "error" ? "banner-error" : "banner-warning");
+        div.textContent = msg;
+        warningBanner.appendChild(div);
+        if (type !== "error") {
+          setTimeout(function () {
+            if (div.parentNode === warningBanner) {
+              warningBanner.removeChild(div);
+            }
+            updateVis();
+          }, 5000);
+        }
+        updateVis();
+      }
+
+      const buildUrl = "Build";
+      const loaderUrl = buildUrl + "/WebGL.loader.js";
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGL.data.unityweb",
+        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "game-shell",
+        companyName: "SunfireStudio",
+        productName: "Dungeon Quest",
+        productVersion: "0.1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        showBanner: unityShowBanner
+      };
+
+      const script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          const pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
+          progressFill.style.width = Math.max(2, pct) + "%";
+          loadingStatus.textContent = pct < 98
+            ? ("DUNGEON QUEST — Yukleniyor %" + pct)
+            : "DUNGEON QUEST — Mahzen Hazirlaniyor...";
+        }).then(function () {
+          progressFill.style.width = "100%";
+          loadingStatus.textContent = "DUNGEON QUEST — Yukleniyor %100";
+          loadingOverlay.classList.add("fade-out");
+          setTimeout(function () {
+            loadingOverlay.style.display = "none";
+          }, 380);
+          updateOrientationOverlay();
+        }).catch(function (message) {
+          loadingStatus.textContent = "Yukleme hatasi: " + message;
+          unityShowBanner("Oyun baslatilamadi: " + message, "error");
+        });
+      };
+      script.onerror = function () {
+        loadingStatus.textContent = "WebGL yukleyici indirilemedi.";
+        unityShowBanner("Build/WebGL.loader.js yuklenemedi. Internet baglantinizi kontrol edin.", "error");
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>
