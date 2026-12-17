@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dq-pwa-v6';
+const CACHE_NAME = 'dq-pwa-v7';
 const CACHE_PREFIX = 'dq-pwa-';
 
 const PRECACHE_URLS = [
@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Pass heavy Unity Build/* assets straight through to native browser HTTP streaming (no SW clone/RAM spike)
+  if (url.pathname.includes('/Build/')) return;
+
   const isNavigation =
     req.mode === 'navigate' ||
     url.pathname.endsWith('/') ||
@@ -51,28 +54,6 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(req).then((hit) => hit || caches.match('./')))
-    );
-    return;
-  }
-
-  // Versioned Unity WebGL build artifacts (?v=): Cache-First preserving exact headers (incl. application/wasm)
-  const isVersionedUnityBuild =
-    /\/Build\/WebGL\.(wasm|data|framework\.js|loader\.js)$/i.test(url.pathname) &&
-    url.searchParams.has('v');
-
-  if (isVersionedUnityBuild) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req).then((cached) => {
-          if (cached) return cached;
-          return fetch(req).then((res) => {
-            if (res && res.ok && res.status === 200) {
-              cache.put(req, res.clone()).catch(() => {});
-            }
-            return res;
-          });
-        })
-      )
     );
     return;
   }

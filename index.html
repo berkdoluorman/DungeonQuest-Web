@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#09080f">
   <title>Dungeon Quest — Mobile 3D ARPG</title>
-  <link rel="manifest" href="manifest.webmanifest?v=6">
+  <link rel="manifest" href="manifest.webmanifest?v=7">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="shortcut icon" href="TemplateData/favicon.ico">
@@ -474,7 +474,7 @@
       // Register auto-updating PWA Service Worker
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=6").catch(function () {});
+          navigator.serviceWorker.register("./sw.js?v=7").catch(function () {});
         });
       }
 
