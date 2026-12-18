@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dq-pwa-v9';
+const CACHE_NAME = 'dq-pwa-v10';
 const CACHE_PREFIX = 'dq-pwa-';
 
 const PRECACHE_URLS = [

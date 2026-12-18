@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#09080f">
   <title>Dungeon Quest — Mobile 3D ARPG</title>
-  <link rel="manifest" href="manifest.webmanifest?v=9">
+  <link rel="manifest" href="manifest.webmanifest?v=10">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="shortcut icon" href="TemplateData/favicon.ico">
@@ -474,7 +474,7 @@
       // Register auto-updating PWA Service Worker
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=9").catch(function () {});
+          navigator.serviceWorker.register("./sw.js?v=10").catch(function () {});
         });
       }
 
@@ -675,17 +675,17 @@
       }
 
       const buildUrl = "Build";
-      const loaderUrl = buildUrl + "/WebGL.loader.js?v=9";
+      const loaderUrl = buildUrl + "/WebGL.loader.js?v=10";
       const config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL.data?v=9",
-        frameworkUrl: buildUrl + "/WebGL.framework.js?v=9",
-        codeUrl: buildUrl + "/WebGL.wasm?v=9",
+        dataUrl: buildUrl + "/WebGL.data?v=10",
+        frameworkUrl: buildUrl + "/WebGL.framework.js?v=10",
+        codeUrl: buildUrl + "/WebGL.wasm?v=10",
         streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "game-shell",
         companyName: "DungeonQuestStudio",
         productName: "Dungeon Quest",
-        productVersion: "1.0.0",
+        productVersion: "1.1.0",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.35),
         showBanner: unityShowBanner
       };
