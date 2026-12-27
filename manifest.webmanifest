@@ -1,33 +1,24 @@
 {
-  "id": "/DungeonQuest-Web/",
-  "name": "Dungeon Quest",
+  "name": "Dungeon Quest - Mobile 3D ARPG",
   "short_name": "Dungeon Quest",
-  "description": "Karanlik Mahzen 3D Mobil ARPG",
-  "start_url": "/DungeonQuest-Web/",
-  "scope": "/DungeonQuest-Web/",
-  "display": "standalone",
-  "display_override": ["standalone", "fullscreen"],
-  "orientation": "any",
-  "background_color": "#09080f",
-  "theme_color": "#09080f",
+  "description": "Offline-ready 3D Action RPG built with Unity 6 URP.",
+  "start_url": "./?v=13",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#090a12",
+  "theme_color": "#090a12",
   "icons": [
     {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
+      "src": "TemplateData/app-icon.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "TemplateData/favicon.ico",
+      "sizes": "64x64 32x32 16x16",
+      "type": "image/x-icon"
     }
   ]
 }

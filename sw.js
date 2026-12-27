@@ -1,77 +1,50 @@
-const CACHE_NAME = 'dq-pwa-v12';
-const CACHE_PREFIX = 'dq-pwa-';
-
-const PRECACHE_URLS = [
-  './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+const CACHE_NAME = "dq-pwa-v13";
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest?v=13",
+  "./TemplateData/favicon.ico"
 ];
 
-self.addEventListener('install', (event) => {
+self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(SHELL_ASSETS).catch(function () {});
+    }).then(function () {
+      return self.skipWaiting();
+    })
   );
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", function (event) {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k !== CACHE_NAME && k.indexOf("dq-pwa-") === 0; })
+            .map(function (k) { return caches.delete(k); })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
   );
 });
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", function (event) {
   const req = event.request;
-  if (req.method !== 'GET') return;
-
+  if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf("/Build/") !== -1) return;
 
-  // Pass heavy Unity Build/* assets straight through to native browser HTTP streaming (no SW clone/RAM spike)
-  if (url.pathname.includes('/Build/')) return;
-
-  const isNavigation =
-    req.mode === 'navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html');
-
-  // Navigation / index.html: Network-First (always pulls latest release when online, cache fallback offline)
-  if (isNavigation) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./')))
-    );
-    return;
-  }
-
-  // Icons: Cache-First with network fallback
-  if (url.pathname.includes('/icons/')) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req).then((cached) => {
-          if (cached) return cached;
-          return fetch(req).then((res) => {
-            if (res && res.ok && res.status === 200) {
-              cache.put(req, res.clone()).catch(() => {});
-            }
-            return res;
-          });
-        })
-      )
-    );
-  }
+  event.respondWith(
+    fetch(req).then(function (res) {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req);
+    })
+  );
 });
