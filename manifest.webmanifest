@@ -2,7 +2,7 @@
   "name": "Dungeon Quest - Mobile 3D ARPG",
   "short_name": "Dungeon Quest",
   "description": "Offline-ready 3D Action RPG built with Unity 6 URP.",
-  "start_url": "./?v=13",
+  "start_url": "./?v=14",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",

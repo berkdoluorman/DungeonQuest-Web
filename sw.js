@@ -1,8 +1,8 @@
-const CACHE_NAME = "dq-pwa-v13";
+const CACHE_NAME = "dq-pwa-v14";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=13",
+  "./manifest.webmanifest?v=14",
   "./TemplateData/favicon.ico"
 ];
 
