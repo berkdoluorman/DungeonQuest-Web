@@ -1,9 +1,15 @@
-const CACHE_NAME = "dq-pwa-v14";
+const CACHE_NAME = "dq-pwa-v15";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=14",
+  "./manifest.webmanifest?v=15",
   "./TemplateData/favicon.ico"
+];
+const BUILD_ASSETS = [
+  "./Build/WebGL.loader.js?v=15",
+  "./Build/WebGL.framework.js.unityweb?v=15",
+  "./Build/WebGL.data.unityweb?v=15",
+  "./Build/WebGL.wasm.unityweb?v=15"
 ];
 
 self.addEventListener("install", function (event) {
@@ -34,6 +40,7 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Keep Unity Build/ bundles (compressed .unityweb or uncompressed) network-direct to avoid mobile Cache API quota limits
   if (url.pathname.indexOf("/Build/") !== -1) return;
 
   event.respondWith(
