@@ -1,15 +1,15 @@
-const CACHE_NAME = "dq-pwa-v19";
+const CACHE_NAME = "dq-pwa-v20";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest?v=19",
+  "./manifest.webmanifest?v=20",
   "./TemplateData/favicon.ico"
 ];
 const BUILD_ASSETS = [
-  "./Build/WebGL.loader.js?v=19",
-  "./Build/WebGL.framework.js.unityweb?v=19",
-  "./Build/WebGL.data.unityweb?v=19",
-  "./Build/WebGL.wasm.unityweb?v=19"
+  "./Build/WebGL.loader.js?v=20",
+  "./Build/WebGL.framework.js.unityweb?v=20",
+  "./Build/WebGL.data.unityweb?v=20",
+  "./Build/WebGL.wasm.unityweb?v=20"
 ];
 
 self.addEventListener("install", function (event) {
