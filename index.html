@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#090a12">
   <title>Dungeon Quest — Mobile 3D ARPG</title>
-  <link rel="manifest" href="manifest.webmanifest?v=23">
+  <link rel="manifest" href="manifest.webmanifest?v=24">
   <link rel="apple-touch-icon" href="TemplateData/app-icon.png">
   <link rel="shortcut icon" href="TemplateData/favicon.ico">
   <style>
@@ -549,24 +549,24 @@
       }
 
       const buildUrl = "Build";
-      const loaderUrl = buildUrl + "/WebGL.loader.js?v=23";
+      const loaderUrl = buildUrl + "/WebGL.loader.js?v=24";
       const config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL.data.unityweb?v=23",
-        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb?v=23",
-        codeUrl: buildUrl + "/WebGL.wasm.unityweb?v=23",
+        dataUrl: buildUrl + "/WebGL.data.unityweb?v=24",
+        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb?v=24",
+        codeUrl: buildUrl + "/WebGL.wasm.unityweb?v=24",
         streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "game-shell",
         companyName: "DungeonQuestStudio",
         productName: "Dungeon Quest",
-        productVersion: "2.1.0",
+        productVersion: "2.2.0",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.35),
         showBanner: unityShowBanner
       };
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js?v=23").catch(function () {});
+          navigator.serviceWorker.register("./sw.js?v=24").catch(function () {});
         });
       }
 
